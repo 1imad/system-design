@@ -33,3 +33,7 @@ npm run build    # output in lms/dist
 | `src/Markdown.jsx` | Markdown rendering: links, images, Mermaid, quiz cards |
 | `src/App.jsx` | Router, sidebar, dashboard, level and lesson pages |
 | `src/styles.css` | All styling (light and dark) |
+
+## License
+
+The app's code is under the [MIT License](../LICENSE). The course content it displays is under [CC BY 4.0](../data/LICENSE.md). See also the [disclaimer](../DISCLAIMER.md).

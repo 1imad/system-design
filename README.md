@@ -1,5 +1,7 @@
 # System Design: End to End
 
+[![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](data/LICENSE.md)
+
 A complete system design course, from the basics to advanced distributed systems, with animated diagrams, real-world case studies and self-check quizzes. Read it as Markdown on GitHub, or run the small learning site to track your progress.
 
 <p align="center">
@@ -40,6 +42,14 @@ npm run dev        # http://localhost:5173
 
 `npm run build` writes a static site to `lms/dist` that you can host anywhere. See [lms/README.md](lms/README.md).
 
+### Deploy to Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2F1imad%2Fsystem-design)
+
+Click the button, or import the repository at [vercel.com/new](https://vercel.com/new). Leave the Root Directory as the repository root and keep the default settings: [vercel.json](vercel.json) already sets the install command, the build command and the output folder (`lms/dist`). Every push to `main` then redeploys the site, and pull requests get preview URLs.
+
+To deploy from your machine instead: `npx vercel` from the repository root (add `--prod` for production).
+
 ### Publish it with GitHub Pages
 
 The workflow in [.github/workflows/deploy-lms.yml](.github/workflows/deploy-lms.yml) builds and deploys the site on every push to `main`. To turn it on, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**.
@@ -57,5 +67,18 @@ data/
   assets/                             animated SVG diagrams
   README.md                           course index and learning path
 lms/                                  React + Vite learning site
+vercel.json                           Vercel build settings
+LICENSE                               MIT licence (code)
+data/LICENSE.md                       CC BY 4.0 licence (course content)
+DISCLAIMER.md                         disclaimer
 .github/workflows/                    GitHub Pages deployment
 ```
+
+## License
+
+- **Code** (the learning site in `lms/` and the build configuration): [MIT License](LICENSE).
+- **Course content** (lessons, case studies, quizzes and diagrams in `data/`): [Creative Commons Attribution 4.0](data/LICENSE.md). You may share and adapt it, even commercially, as long as you credit the source.
+
+## Disclaimer
+
+This course is for learning only, not professional advice. Figures are approximate, and the case studies are teaching designs: they don't describe any company's real internal systems. Product names and trademarks belong to their owners and do not imply affiliation or endorsement. Everything is provided "as is", without warranty. Read the full [DISCLAIMER.md](DISCLAIMER.md).

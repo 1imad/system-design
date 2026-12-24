@@ -124,3 +124,7 @@ Every page opens with a **⚡ one-sentence summary** and a **🧩 real-life anal
 - **New to the subject?** Read `beginner/` in order, then do the beginner case studies on paper before reading the solutions.
 - **Interview prep?** Read `intermediate/17-interview-framework.md` first, then practise every intermediate case study in 45 minutes.
 - **Senior / staff level?** The `advanced/` folder covers what separates "it works" from "it works at scale, across regions, under failure."
+
+---
+
+**License:** this course content is licensed under [CC BY 4.0](LICENSE.md). **Disclaimer:** for learning only; figures are approximate and the case studies are illustrative. See [DISCLAIMER.md](../DISCLAIMER.md).

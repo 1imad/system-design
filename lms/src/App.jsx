@@ -31,6 +31,7 @@ function useRoute() {
 }
 
 const docLink = (p) => '#/doc/' + p
+const REPO = 'https://github.com/1imad/system-design'
 
 /* ---------- helpers ---------- */
 function levelStats(level, isDone) {
@@ -242,6 +243,20 @@ function Home() {
           <button className="btn danger" onClick={() => confirm('Reset all progress? This cannot be undone.') && reset()}><LuTrash2 /> Reset progress</button>
         </div>
       </section>
+
+      <footer className="site-footer">
+        <p>
+          For learning only, not professional advice. Figures are approximate, and the case studies are
+          teaching designs, not any company's real systems. Product names and trademarks belong to their
+          owners. Provided "as is", without warranty.
+        </p>
+        <p>
+          Content <a href={REPO + '/blob/main/data/LICENSE.md'} target="_blank" rel="noreferrer">CC BY 4.0</a> ·
+          Code <a href={REPO + '/blob/main/LICENSE'} target="_blank" rel="noreferrer">MIT</a> ·{' '}
+          <a href={REPO + '/blob/main/DISCLAIMER.md'} target="_blank" rel="noreferrer">Full disclaimer</a> ·{' '}
+          <a href={REPO} target="_blank" rel="noreferrer">Source on GitHub</a>
+        </p>
+      </footer>
     </div>
   )
 }
