@@ -4,6 +4,8 @@
   "installCommand": "cd lms && npm ci",
   "buildCommand": "cd lms && npm run build",
   "outputDirectory": "lms/dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/assets/(.*)",

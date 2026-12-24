@@ -10,13 +10,15 @@ npm install      # first time only
 npm run dev      # opens http://localhost:5173
 ```
 
-To build a static copy you can host anywhere (or open from disk with `npm run preview`):
+To build the static site (pre-rendered pages, sitemap and robots.txt):
 
 ```bash
 npm run build    # output in lms/dist
 ```
 
 ## What it does
+
+- **SEO-ready:** every page is pre-rendered to static HTML at build time (`scripts/prerender.mjs`) with clean URLs such as `/beginner/02-networking-basics`, per-page meta tags, Open Graph and Twitter cards, JSON-LD structured data, `sitemap.xml` and `robots.txt`. The browser then hydrates the page into the interactive app.
 
 - Vercel Web Analytics counts page views (cookie-free) when hosted on Vercel.
 
@@ -33,7 +35,10 @@ npm run build    # output in lms/dist
 | `src/content.js` | Loads lessons and assets, orders the course, resolves relative links |
 | `src/progress.jsx` | localStorage-backed progress store (React context) |
 | `src/Markdown.jsx` | Markdown rendering: links, images, Mermaid, quiz cards |
-| `src/App.jsx` | Router, sidebar, dashboard, level and lesson pages |
+| `src/App.jsx` | Pages, sidebar, dashboard, level and lesson views |
+| `src/router.js` | Clean URLs, link handling, redirects from old `#/` links |
+| `src/seo.js` | Titles, descriptions, social tags and structured data for every page |
+| `src/entry-server.jsx`, `scripts/prerender.mjs` | Build-time rendering of every page, sitemap and robots.txt |
 | `src/styles.css` | All styling (light and dark) |
 
 ## License

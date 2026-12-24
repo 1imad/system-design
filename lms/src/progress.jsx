@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const KEY = 'system-design-lms:progress:v1'
 const empty = { completed: {}, visited: {}, quiz: {}, last: null, theme: null }
@@ -11,13 +11,34 @@ function load() {
   }
 }
 
+/** Combine saved progress with anything recorded before it loaded (e.g. the first page visit). */
+function mergeLoaded(saved, early) {
+  return {
+    ...saved,
+    completed: { ...saved.completed, ...early.completed },
+    visited: { ...saved.visited, ...early.visited },
+    quiz: { ...saved.quiz, ...early.quiz },
+    last: early.last ?? saved.last,
+    theme: early.theme ?? saved.theme,
+  }
+}
+
 const Ctx = createContext(null)
 
 export function ProgressProvider({ children }) {
-  const [state, setState] = useState(load)
+  // Start empty so the first render matches the pre-rendered HTML, then load saved
+  // progress before the browser paints (layout effects run before passive effects).
+  const [state, setState] = useState(empty)
+  const loaded = useRef(false)
+
+  useLayoutEffect(() => {
+    const saved = load()
+    loaded.current = true
+    setState((s) => mergeLoaded(saved, s))
+  }, [])
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(state))
+    if (loaded.current) localStorage.setItem(KEY, JSON.stringify(state))
   }, [state])
 
   // Keep several open tabs in sync.

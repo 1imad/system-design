@@ -7,6 +7,7 @@ import Mermaid from './Mermaid.jsx'
 import { assets, docs, LEVELS, resolvePath } from './content.js'
 import { useProgress } from './progress.jsx'
 import { iconize } from './icons.jsx'
+import { docUrl, levelUrl } from './router.js'
 import { LuCircleCheck, LuMinus, LuPlus, LuRotateCcw } from 'react-icons/lu'
 
 // Elements whose leading emoji is swapped for a react-icons icon.
@@ -18,15 +19,14 @@ const ICONIZED = Object.fromEntries(['h1', 'h2', 'h3', 'h4', 'strong', 'sub'].ma
 const textOf = (node) =>
   !node ? '' : node.type === 'text' ? node.value : (node.children || []).map(textOf).join('')
 
-/** Turn a link written in a Markdown file into an LMS route. */
+/** Turn a link written in a Markdown file into a site URL. */
 export function routeFor(fromDoc, href) {
   const [path, hash] = href.split('#')
   if (!path) return null // same-page anchor
   const target = resolvePath(fromDoc, path)
-  if (docs[target]) return '#/doc/' + target + (hash ? '::' + hash : '')
+  if (docs[target]) return docUrl(target) + (hash ? '#' + hash : '')
   const level = LEVELS.find((l) => target === l.id + '/README.md')
-  if (level) return '#/level/' + level.id
-  if (target === 'README.md') return '#/'
+  if (level) return levelUrl(level.id)
   return null
 }
 

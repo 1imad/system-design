@@ -3,46 +3,59 @@ import { Analytics } from '@vercel/analytics/react'
 import Markdown from './Markdown.jsx'
 import { courseOrder, docs, LEVELS, levelOf } from './content.js'
 import { useProgress } from './progress.jsx'
+import { BASE, docUrl, homeUrl, legacyHashUrl, levelUrl, navigate, parsePath } from './router.js'
+import { applyHead, pageMeta } from './seo.js'
 import {
   LuArrowLeft, LuArrowRight, LuBookOpen, LuBrain, LuCheck, LuChevronDown, LuChevronRight, LuCircle,
   LuCircleCheck, LuClock, LuDownload, LuHardDrive, LuHistory, LuHouse, LuMenu, LuMoon, LuPartyPopper,
   LuPlay, LuRotateCcw, LuSearch, LuSun, LuTrash2, LuUpload,
 } from 'react-icons/lu'
 
-/* ---------- tiny hash router ---------- */
-function parseHash() {
-  const h = decodeURIComponent(window.location.hash.slice(1) || '/')
-  if (h.startsWith('/doc/')) {
-    const [path, anchor] = h.slice(5).split('::')
-    return docs[path] ? { page: 'doc', path, anchor } : { page: 'home' }
-  }
-  if (h.startsWith('/level/')) return { page: 'level', id: h.slice(7) }
-  if (h === '/about') return { page: 'doc', path: 'README.md' }
-  return { page: 'home' }
-}
-
-function useRoute() {
-  const [route, setRoute] = useState(parseHash)
+/* ---------- router ---------- */
+function useRoute(initialUrl) {
+  const [route, setRoute] = useState(() => parsePath(initialUrl ?? window.location.pathname))
   useEffect(() => {
-    const on = () => setRoute(parseHash())
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
+    const on = () => setRoute(parsePath(window.location.pathname))
+    window.addEventListener('popstate', on)
+    window.addEventListener('app:navigate', on)
+    // Old links used #/doc/... URLs: move them to the clean URL.
+    const legacy = legacyHashUrl(window.location.hash)
+    if (legacy) navigate(legacy, { replace: true })
+    return () => {
+      window.removeEventListener('popstate', on)
+      window.removeEventListener('app:navigate', on)
+    }
   }, [])
   return route
 }
 
-const docLink = (p) => '#/doc/' + p
+/** Make ordinary <a href="/..."> links navigate inside the app instead of reloading the page. */
+function useLinkInterception() {
+  useEffect(() => {
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = e.target.closest('a[href]')
+      if (!a || a.target || a.hasAttribute('download')) return
+      const url = new URL(a.href, location.href)
+      if (url.origin !== location.origin || !url.pathname.startsWith(BASE)) return
+      if (url.pathname === location.pathname && url.hash) return // same-page anchor: let the browser scroll
+      if (parsePath(url.pathname).page === 'notfound') return
+      e.preventDefault()
+      navigate(url.pathname + url.hash)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
+}
+
+const docLink = docUrl
 const REPO = 'https://github.com/1imad/system-design'
 
-/**
- * Page identity for Vercel Analytics. The app uses hash URLs (#/doc/...), which the
- * analytics script would not see as separate pages, so we report them explicitly.
- * `route` groups pages by type; `path` is the specific page (anchors are ignored).
- */
+/** Page identity for Vercel Analytics: `route` groups pages by type, `path` is the page itself. */
 function analyticsPage(route) {
-  if (route.page === 'doc' && route.path === 'README.md') return { route: '/about', path: '/about' }
-  if (route.page === 'doc') return { route: '/doc/[lesson]', path: '/doc/' + route.path }
-  if (route.page === 'level') return { route: '/level/[id]', path: '/level/' + route.id }
+  if (route.page === 'doc') return { route: route.doc === 'README.md' ? '/about' : '/[level]/[lesson]', path: route.path }
+  if (route.page === 'level') return { route: '/[level]', path: route.path }
+  if (route.page === 'notfound') return { route: '/404', path: route.path }
   return { route: '/', path: '/' }
 }
 
@@ -92,7 +105,7 @@ function Sidebar({ route, query, setQuery, onNavigate }) {
   const { isDone } = useProgress()
   const [open, setOpen] = useState(() => Object.fromEntries(LEVELS.map((l) => [l.id, true])))
   const q = query.trim().toLowerCase()
-  const current = route.page === 'doc' ? route.path : null
+  const current = route.page === 'doc' ? route.doc : null
 
   const results = useMemo(
     () => (q ? courseOrder.filter((p) => docs[p].title.toLowerCase().includes(q) || docs[p].text.includes(q)) : []),
@@ -119,7 +132,7 @@ function Sidebar({ route, query, setQuery, onNavigate }) {
         </div>
       ) : (
         <>
-          <a href="#/" onClick={onNavigate} className={'nav-item home' + (route.page === 'home' ? ' active' : '')}><LuHouse className="nav-icon" /> Dashboard</a>
+          <a href={homeUrl()} onClick={onNavigate} className={'nav-item home' + (route.page === 'home' ? ' active' : '')}><LuHouse className="nav-icon" /> Dashboard</a>
           {LEVELS.map((l) => {
             const s = levelStats(l, isDone)
             return (
@@ -140,7 +153,7 @@ function Sidebar({ route, query, setQuery, onNavigate }) {
               </div>
             )
           })}
-          <a href="#/about" onClick={onNavigate} className="nav-item"><LuBookOpen className="nav-icon" /> About this course</a>
+          <a href={docUrl('README.md')} onClick={onNavigate} className={'nav-item' + (route.doc === 'README.md' ? ' active' : '')}><LuBookOpen className="nav-icon" /> About this course</a>
         </>
       )}
     </aside>
@@ -203,7 +216,7 @@ function Home() {
         {LEVELS.map((l) => {
           const s = levelStats(l, isDone)
           return (
-            <a key={l.id} className="card level-card" href={'#/level/' + l.id}>
+            <a key={l.id} className="card level-card" href={levelUrl(l.id)}>
               <l.icon className="card-icon" aria-hidden="true" />
               <h3>{l.name}</h3>
               <p className="muted">{l.blurb}</p>
@@ -277,7 +290,7 @@ function Home() {
 function LevelPage({ id }) {
   const { isDone } = useProgress()
   const level = LEVELS.find((l) => l.id === id)
-  if (!level) return <Home />
+  if (!level) return <NotFound />
   const s = levelStats(level, isDone)
   const List = ({ items }) => (
     <div className="lesson-list">
@@ -295,7 +308,7 @@ function LevelPage({ id }) {
   )
   return (
     <div className="page">
-      <p className="crumbs"><a href="#/">Dashboard</a> / {level.name}</p>
+      <nav className="crumbs" aria-label="Breadcrumb"><a href={homeUrl()}>Dashboard</a> / {level.name}</nav>
       <h1><level.icon className="title-icon" aria-hidden="true" /> {level.name}</h1>
       <p className="muted">{level.blurb}</p>
       <Bar pct={s.pct} />
@@ -308,7 +321,7 @@ function LevelPage({ id }) {
   )
 }
 
-function DocPage({ path, anchor, dark }) {
+function DocPage({ path, dark }) {
   const { isDone, toggleDone, markDone, visit } = useProgress()
   const articleRef = useRef()
   const [toc, setToc] = useState([])
@@ -327,19 +340,20 @@ function DocPage({ path, anchor, dark }) {
   useEffect(() => {
     const el = articleRef.current
     setToc([...el.querySelectorAll('h2[id]')].map((h) => ({ id: h.id, text: h.textContent })))
+    const anchor = decodeURIComponent(window.location.hash.slice(1))
     if (anchor) document.getElementById(anchor)?.scrollIntoView()
     else window.scrollTo(0, 0)
-  }, [path, anchor])
+  }, [path])
 
   return (
     <div className="doc-layout">
       <ReadingBar />
       <div className="page doc">
-        <p className="crumbs">
-          <a href="#/">Dashboard</a>
-          {level && <> / <a href={'#/level/' + level.id}>{level.name}</a></>}
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <a href={homeUrl()}>Dashboard</a>
+          {level && <> / <a href={levelUrl(level.id)}>{level.name}</a></>}
           {path.includes('case-studies') && ' / Case studies'}
-        </p>
+        </nav>
         <div className="doc-meta">
           <span><LuClock /> {doc.minutes} min read</span>
           {doc.questions > 0 && <span><LuBrain /> {doc.questions} questions</span>}
@@ -368,7 +382,7 @@ function DocPage({ path, anchor, dark }) {
                 <span className="nav-card-title">{docs[next].title}</span>
               </a>
             ) : (
-              <button className="nav-card next" onClick={() => { markDone(path); location.hash = '#/' }}>
+              <button className="nav-card next" onClick={() => { markDone(path); navigate(homeUrl()) }}>
                 <span className="nav-card-label">Complete & finish <LuPartyPopper /></span>
                 <span className="nav-card-title">Back to the dashboard</span>
               </button>
@@ -380,7 +394,7 @@ function DocPage({ path, anchor, dark }) {
         <aside className="toc">
           <div className="nav-sub">On this page</div>
           {toc.map((t) => (
-            <a key={t.id} href={'#/doc/' + path + '::' + t.id}>{t.text}</a>
+            <a key={t.id} href={'#' + t.id}>{t.text}</a>
           ))}
         </aside>
       )}
@@ -388,23 +402,44 @@ function DocPage({ path, anchor, dark }) {
   )
 }
 
+function NotFound() {
+  return (
+    <div className="page">
+      <h1>Page not found</h1>
+      <p className="muted">That page doesn't exist, or it has moved.</p>
+      <div className="row">
+        <a className="btn" href={homeUrl()}>Go to the dashboard</a>
+        <a className="btn ghost" href={docUrl('README.md')}>About this course</a>
+      </div>
+    </div>
+  )
+}
+
 /* ---------- shell ---------- */
-export default function App() {
-  const route = useRoute()
+export default function App({ url }) {
+  const route = useRoute(url)
   const { state, setTheme } = useProgress()
   const [query, setQuery] = useState('')
   const [menu, setMenu] = useState(false)
   const dark = state.theme === 'dark'
 
+  useLinkInterception()
+
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
+
+  // Keep <title>, description, canonical and structured data in step with the page.
+  useEffect(() => {
+    applyHead(pageMeta(route))
+    setMenu(false)
+  }, [route])
 
   return (
     <div className={'app' + (menu ? ' menu-open' : '')}>
       <header className="topbar">
         <button className="icon menu-btn" onClick={() => setMenu((m) => !m)} aria-label="Toggle menu"><LuMenu /></button>
-        <a href="#/" className="brand">System Design<span>.</span></a>
+        <a href={homeUrl()} className="brand" aria-label="System Design course home">System Design<span>.</span></a>
         <div className="spacer" />
         <button className="icon" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label="Toggle theme">
           {dark ? <LuSun /> : <LuMoon />}
@@ -415,7 +450,8 @@ export default function App() {
       <main>
         {route.page === 'home' && <Home />}
         {route.page === 'level' && <LevelPage id={route.id} />}
-        {route.page === 'doc' && <DocPage key={route.path} path={route.path} anchor={route.anchor} dark={dark} />}
+        {route.page === 'doc' && <DocPage key={route.doc} path={route.doc} dark={dark} />}
+        {route.page === 'notfound' && <NotFound />}
       </main>
     </div>
   )

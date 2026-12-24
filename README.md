@@ -51,9 +51,16 @@ Click the button, or import the repository at [vercel.com/new](https://vercel.co
 
 To deploy from your machine instead: `npx vercel` from the repository root (add `--prod` for production).
 
-### Publish it with GitHub Pages
+### Publish it with GitHub Pages (alternative)
 
-The workflow in [.github/workflows/deploy-lms.yml](.github/workflows/deploy-lms.yml) builds and deploys the site on every push to `main`. To turn it on, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**.
+Vercel is the main host. If you'd rather use GitHub Pages, set **Settings → Pages → Source** to **GitHub Actions**, then run the [deploy workflow](.github/workflows/deploy-lms.yml) from the **Actions** tab. It runs only when started by hand, so the same pages aren't published on two domains (which splits search ranking).
+
+### Search engine optimisation
+
+Every page is pre-rendered to static HTML at build time, with its own title, description, canonical URL, Open Graph and Twitter card tags, and structured data (Course, TechArticle, BreadcrumbList). The build also writes `sitemap.xml` and `robots.txt`.
+
+- **Site URL:** canonical links and the sitemap use Vercel's production domain automatically. With a custom domain, set the `SITE_URL` environment variable in Vercel (for example `https://systemdesign.example.com`) and redeploy.
+- **Get indexed:** add the site to [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters), then submit `https://<your-domain>/sitemap.xml`.
 
 ## Viewing tips
 
