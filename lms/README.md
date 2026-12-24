@@ -1,0 +1,35 @@
+# System Design LMS
+
+A small React + Vite learning site for the Markdown course in [`../data`](../data).
+
+## Run it
+
+```bash
+cd lms
+npm install      # first time only
+npm run dev      # opens http://localhost:5173
+```
+
+To build a static copy you can host anywhere (or open from disk with `npm run preview`):
+
+```bash
+npm run build    # output in lms/dist
+```
+
+## What it does
+
+- Reads every `.md` file and diagram straight from `../data` at build time. Edit the Markdown and the dev server reloads.
+- Renders GitHub-flavoured Markdown, the embedded HTML, the animated SVG diagrams and Mermaid diagrams.
+- **Progress is saved in `localStorage`** (key `system-design-lms:progress:v1`): completed lessons, last lesson viewed, recent history, and your self-rating ("I knew it" / "Review later") for each quiz question.
+- Dashboard with overall and per-level progress, resume button, review list, and export / import / reset of your progress.
+- Sidebar with full-text search, an "On this page" outline, previous / next navigation, and light / dark themes.
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `src/content.js` | Loads lessons and assets, orders the course, resolves relative links |
+| `src/progress.jsx` | localStorage-backed progress store (React context) |
+| `src/Markdown.jsx` | Markdown rendering: links, images, Mermaid, quiz cards |
+| `src/App.jsx` | Router, sidebar, dashboard, level and lesson pages |
+| `src/styles.css` | All styling (light and dark) |

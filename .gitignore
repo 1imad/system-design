@@ -1,0 +1,22 @@
+# Local diagram generator (not published)
+tools/
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Logs and caches
+*.log
+npm-debug.log*
+.vite/
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Environment files
+.env
+.env.*
