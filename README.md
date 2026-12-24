@@ -33,6 +33,7 @@ A React + Vite app that turns the Markdown into a course:
 - Progress tracking saved in your browser (localStorage), with export and import
 - Dashboard with per-level progress, a resume button and a "review later" list
 - Quiz self-rating, full-text search, a table of contents for each lesson, light and dark themes
+- Anonymous, cookie-free page-view counts with Vercel Web Analytics when hosted on Vercel
 
 ```bash
 cd lms

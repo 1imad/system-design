@@ -28,4 +28,8 @@ Parts of this course and of the learning site were drafted with the help of an A
 
 ## Your data
 
-The learning site stores your progress only in your own browser (localStorage). It has no accounts and sends no progress data anywhere. The site loads one web font from Google Fonts, which means your browser contacts Google's servers to download it.
+The learning site stores your progress only in your own browser (localStorage). It has no accounts, and your progress, quiz ratings and history never leave your browser.
+
+When the site is hosted on Vercel, it uses **Vercel Web Analytics** to count page views (which pages are visited, the referrer, and the country, browser and device type). It uses no cookies and does not identify individual visitors. See [Vercel's privacy notice for Web Analytics](https://vercel.com/docs/analytics/privacy-policy).
+
+The site also loads one web font from Google Fonts, which means your browser contacts Google's servers to download it.

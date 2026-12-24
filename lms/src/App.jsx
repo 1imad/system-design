@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import Markdown from './Markdown.jsx'
 import { courseOrder, docs, LEVELS, levelOf } from './content.js'
 import { useProgress } from './progress.jsx'
@@ -32,6 +33,18 @@ function useRoute() {
 
 const docLink = (p) => '#/doc/' + p
 const REPO = 'https://github.com/1imad/system-design'
+
+/**
+ * Page identity for Vercel Analytics. The app uses hash URLs (#/doc/...), which the
+ * analytics script would not see as separate pages, so we report them explicitly.
+ * `route` groups pages by type; `path` is the specific page (anchors are ignored).
+ */
+function analyticsPage(route) {
+  if (route.page === 'doc' && route.path === 'README.md') return { route: '/about', path: '/about' }
+  if (route.page === 'doc') return { route: '/doc/[lesson]', path: '/doc/' + route.path }
+  if (route.page === 'level') return { route: '/level/[id]', path: '/level/' + route.id }
+  return { route: '/', path: '/' }
+}
 
 /* ---------- helpers ---------- */
 function levelStats(level, isDone) {
@@ -397,6 +410,7 @@ export default function App() {
           {dark ? <LuSun /> : <LuMoon />}
         </button>
       </header>
+      <Analytics {...analyticsPage(route)} />
       <Sidebar route={route} query={query} setQuery={setQuery} onNavigate={() => setMenu(false)} />
       <main>
         {route.page === 'home' && <Home />}

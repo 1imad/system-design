@@ -18,6 +18,8 @@ npm run build    # output in lms/dist
 
 ## What it does
 
+- Vercel Web Analytics counts page views (cookie-free) when hosted on Vercel.
+
 - Reads every `.md` file and diagram straight from `../data` at build time. Edit the Markdown and the dev server reloads.
 - Renders GitHub-flavoured Markdown, the embedded HTML, the animated SVG diagrams and Mermaid diagrams.
 - **Progress is saved in `localStorage`** (key `system-design-lms:progress:v1`): completed lessons, last lesson viewed, recent history, and your self-rating ("I knew it" / "Review later") for each quiz question.
