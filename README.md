@@ -46,7 +46,7 @@ npm run dev        # http://localhost:5173
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2F1imad%2Fsystem-design)
 
-Click the button, or import the repository at [vercel.com/new](https://vercel.com/new). Leave the Root Directory as the repository root and keep the default settings: [vercel.json](vercel.json) already sets the install command, the build command and the output folder (`lms/dist`). Every push to `main` then redeploys the site, and pull requests get preview URLs.
+Click the button, or import the repository at [vercel.com/new](https://vercel.com/new), and keep the default settings. The build works with the project's **Root Directory** set to either `lms` (what Vercel picks automatically) or the repository root: [lms/vercel.json](lms/vercel.json) and [vercel.json](vercel.json) cover each case. If you use `lms`, keep **Include files outside the root directory in the Build Step** turned on (the default), because the app reads the lessons from `data/`. Every push to `main` then redeploys the site, and pull requests get preview URLs.
 
 To deploy from your machine instead: `npx vercel` from the repository root (add `--prod` for production).
 
@@ -67,7 +67,7 @@ data/
   assets/                             animated SVG diagrams
   README.md                           course index and learning path
 lms/                                  React + Vite learning site
-vercel.json                           Vercel build settings
+vercel.json, lms/vercel.json          Vercel build settings
 LICENSE                               MIT licence (code)
 data/LICENSE.md                       CC BY 4.0 licence (course content)
 DISCLAIMER.md                         disclaimer
